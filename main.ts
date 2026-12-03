@@ -14,6 +14,14 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
   throw new Error("Entry must stay on one line.");
 }
 
+// Count characters the way the gate does (Unicode code points), so a
+// future edit with an emoji or an accented letter cannot slip past the
+// length check above while failing the sealed scorer.
+const codePoints = [...LINE].length;
+if (codePoints !== LINE.length && codePoints > 140) {
+  throw new Error(`Entry exceeds 140 code points; got ${codePoints}.`);
+}
+
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), LINE, "utf8");
